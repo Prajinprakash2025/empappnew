@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { toast } from 'sonner';
-import { getApiBaseUrl } from './capacitorBridge';
+import { getApiBaseUrl, getApiOrigin, isNativePlatform } from './capacitorBridge';
 
 const axiosInstance = axios.create({
   baseURL: '/api',
@@ -10,10 +10,16 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-// Dynamically route to https://empireplaza.pythonanywhere.com/api on native Android APK,
-// and keep '/api' Next.js proxy in web mode.
+// Dynamically route to https://delivery.empireplazakochi.com/api on native Android APK
+// and attach trusted Origin/Referer headers required by Django CSRF enforcement.
 axiosInstance.interceptors.request.use((config) => {
   config.baseURL = getApiBaseUrl();
+  if (isNativePlatform()) {
+    const origin = getApiOrigin();
+    config.headers = config.headers || {};
+    config.headers['Origin'] = origin;
+    config.headers['Referer'] = `${origin}/`;
+  }
   return config;
 });
 

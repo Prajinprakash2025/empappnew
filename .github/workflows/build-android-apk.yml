@@ -40,7 +40,7 @@ jobs:
 
       - name: Export static UI and sync Capacitor Android project
         env:
-          NEXT_PUBLIC_BACKEND_API_URL: https://empireplaza.pythonanywhere.com/api
+          NEXT_PUBLIC_BACKEND_API_URL: https://delivery.empireplazakochi.com/api
         run: npm run build:android
 
       - name: Build Android Debug APK

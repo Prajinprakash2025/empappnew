@@ -28,7 +28,7 @@ const nextConfig = isCapacitorBuild
       },
       async rewrites() {
         const backendUrl =
-          process.env.BACKEND_API_URL || 'https://empireplaza.pythonanywhere.com';
+          process.env.BACKEND_API_URL || 'https://delivery.empireplazakochi.com';
         return [
           {
             source: '/api/:path*',

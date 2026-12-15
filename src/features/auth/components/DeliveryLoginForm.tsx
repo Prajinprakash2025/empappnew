@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import {
   Lock,
-  User,
+  Phone,
   Loader2,
   AlertCircle,
   Eye,
@@ -20,7 +20,7 @@ export default function DeliveryLoginForm() {
   const { login, loading, error } = useDeliveryAuth();
 
   const [credentials, setCredentials] = useState({
-    username: '',
+    identifier: '',
     password: '',
   });
 
@@ -124,7 +124,7 @@ export default function DeliveryLoginForm() {
                   Rider Sign In
                 </h2>
                 <p className="text-brand-cream/80 text-xs sm:text-sm">
-                  Enter your rider username and password
+                  Enter your 10-digit mobile number and password
                 </p>
               </header>
             </div>
@@ -149,28 +149,31 @@ export default function DeliveryLoginForm() {
                 )}
               </AnimatePresence>
 
-              {/* Username Input (16px font prevents iOS Safari auto-zoom) */}
+              {/* Mobile Number Input (16px font prevents mobile auto-zoom) */}
               <div className="space-y-1.5 text-left">
                 <label
-                  htmlFor="rider-username"
+                  htmlFor="rider-mobile"
                   className="text-xs font-semibold text-brand-gold block"
                 >
-                  Username
+                  Mobile Number
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-brand-gold">
-                    <User size={18} />
+                    <Phone size={18} />
                   </div>
                   <input
-                    id="rider-username"
-                    type="text"
+                    id="rider-mobile"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     required
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    placeholder="Enter your username"
-                    value={credentials.username}
-                    onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
+                    autoComplete="tel"
+                    placeholder="Enter 10-digit mobile number"
+                    value={credentials.identifier}
+                    onChange={(e) => {
+                      const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 10);
+                      setCredentials({ ...credentials, identifier: digitsOnly });
+                    }}
                     className="w-full min-h-[48px] pl-11 pr-4 py-3 text-base bg-black/40 border border-brand-gold/35 rounded-xl focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 transition font-medium text-brand-cream outline-none placeholder:text-brand-cream/45"
                   />
                 </div>

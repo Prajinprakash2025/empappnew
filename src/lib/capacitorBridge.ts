@@ -3,7 +3,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { BackgroundGeolocationPlugin, Location } from '@capacitor-community/background-geolocation';
 
-const DEFAULT_PYTHONANYWHERE_API = 'https://empireplaza.pythonanywhere.com/api';
+const DEFAULT_BACKEND_ORIGIN = 'https://delivery.empireplazakochi.com';
+const DEFAULT_BACKEND_API = `${DEFAULT_BACKEND_ORIGIN}/api`;
 const ORDER_NOTIFICATION_CHANNEL_ID = 'empire_plaza_orders';
 
 let bgGeoPlugin: BackgroundGeolocationPlugin | null = null;
@@ -35,16 +36,29 @@ export function isNativeAndroid(): boolean {
 }
 
 /**
- * Returns direct PythonAnywhere API base URL inside the Capacitor Android APK,
+ * Returns direct Empire Plaza API base URL inside the Capacitor Android APK,
  * and '/api' (proxied by Next.js rewrites) when running in Web mode.
  */
 export function getApiBaseUrl(): string {
   if (isNativePlatform()) {
     return (
-      process.env.NEXT_PUBLIC_BACKEND_API_URL || DEFAULT_PYTHONANYWHERE_API
+      process.env.NEXT_PUBLIC_BACKEND_API_URL || DEFAULT_BACKEND_API
     ).replace(/\/$/, '');
   }
   return '/api';
+}
+
+/**
+ * Returns the backend origin (e.g. https://delivery.empireplazakochi.com)
+ * so CapacitorHttp sends a trusted Origin/Referer header required by Django CSRF checks.
+ */
+export function getApiOrigin(): string {
+  const apiUrl = (process.env.NEXT_PUBLIC_BACKEND_API_URL || DEFAULT_BACKEND_API).trim();
+  try {
+    return new URL(apiUrl).origin;
+  } catch {
+    return DEFAULT_BACKEND_ORIGIN;
+  }
 }
 
 /**

@@ -18,7 +18,7 @@ export const useDeliveryAuth = () => {
       
       const user = data?.user;
       const role = user?.role || "delivery_boy";
-      const username = user?.username || credentials.username;
+      const username = user?.username || user?.first_name || credentials.identifier;
 
       if (typeof window !== "undefined") {
         localStorage.setItem("user_role", role);

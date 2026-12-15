@@ -1,14 +1,19 @@
 import axiosInstance from "@/lib/axios";
 
 export interface LoginCredentials {
-  username: string;
+  identifier: string;
   password: string;
 }
 
-// 🔐 Delivery Boy Login API
+// 🔐 Delivery Boy Login API (accepts 10-digit mobile number / username + password)
 export const deliveryLoginApi = async (credentials: LoginCredentials) => {
-  const response = await axiosInstance.post("/accounts/delivery-boy/login", credentials);
-  return response.data; 
+  const cleanIdentifier = credentials.identifier.trim();
+  const response = await axiosInstance.post("/accounts/delivery-boy/login", {
+    identifier: cleanIdentifier,
+    username: cleanIdentifier,
+    password: credentials.password,
+  });
+  return response.data;
 };
 
 // 🔄 Token Refresh API
