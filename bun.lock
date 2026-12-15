@@ -6,7 +6,7 @@
       "name": "empireplaza-frontend",
       "dependencies": {
         "@capacitor-community/background-geolocation": "^1.2.25",
-        "@capacitor-community/keep-awake": "^6.0.0",
+        "@capacitor-community/keep-awake": "^5.0.1",
         "@capacitor/android": "^6.2.0",
         "@capacitor/app": "^6.0.2",
         "@capacitor/cli": "^6.2.0",
@@ -43,7 +43,7 @@
 
     "@capacitor-community/background-geolocation": ["@capacitor-community/background-geolocation@1.3.2", "", { "peerDependencies": { "@capacitor/core": ">=3.0.0" } }, "sha512-F/oJOabXlVtjIBM6sNf9/AXVLpXIfZJLUM3EZqnjpoS1LFt8iXePW4j7MOJDBRtfr03XbnPirJhSWubFiWO17w=="],
 
-    "@capacitor-community/keep-awake": ["@capacitor-community/keep-awake@6.0.0", "", { "peerDependencies": { "@capacitor/core": ">=7.0.0" } }, "sha512-oPsJ3AuLNkGeafWLFEEa2e6CmkoDuQI05Y2HaoTJuImA6DP94IqjYMytb0Xwr0ZohMJFlbuPqkbgfk7XHLKxJw=="],
+    "@capacitor-community/keep-awake": ["@capacitor-community/keep-awake@5.0.1", "", { "peerDependencies": { "@capacitor/core": "^6.0.0" } }, "sha512-5ZeJ5DQE5Aa1NwzD1kKv8IkHoLwKhkGYlURWHh4/SDrug0KBaGocKuk1q1TAk1nsCs6ndbSsEvUt2LZDoPo9SQ=="],
 
     "@capacitor/android": ["@capacitor/android@6.2.4", "", { "peerDependencies": { "@capacitor/core": "^6.2.0" } }, "sha512-0rNdEkBMus/Fkx27b1apKaJhZfO/BgUOOLQo0F2ezE3gWIOESbvWw7YHJB6VDnttIPG5e+QRN8QxLWmdGgI9rA=="],
 
