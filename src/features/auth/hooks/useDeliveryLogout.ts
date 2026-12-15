@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { deliveryLogoutApi } from '../api/authApi';
 import { toast } from 'sonner';
-import { setNativeKeepAwake, stopNativeBackgroundGps } from '@/lib/capacitorBridge';
+import {
+  clearNativeCookies,
+  isNativePlatform,
+  setNativeKeepAwake,
+  stopNativeBackgroundGps,
+} from '@/lib/capacitorBridge';
 
 export const useDeliveryLogout = () => {
   const [loggingOut, setLoggingOut] = useState(false);
@@ -55,11 +60,12 @@ export const useDeliveryLogout = () => {
       console.warn('Logout API notice:', err);
     } finally {
       clearClientSession();
+      await clearNativeCookies().catch(() => {});
       toast.dismiss(toastId);
       toast.success('Signed out successfully');
 
       if (typeof window !== 'undefined') {
-        window.location.replace('/login');
+        window.location.replace(isNativePlatform() ? '/login/' : '/login');
       }
     }
   };

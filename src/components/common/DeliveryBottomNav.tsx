@@ -9,7 +9,7 @@ export default function DeliveryBottomNav() {
   const pathname = usePathname();
 
   const isOrdersActive = pathname === '/' || pathname.startsWith('/orders');
-  const isProfileActive = pathname === '/profile';
+  const isProfileActive = pathname === '/profile' || pathname === '/profile/';
 
   return (
     <nav

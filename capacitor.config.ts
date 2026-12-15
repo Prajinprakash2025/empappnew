@@ -4,32 +4,34 @@ const config: CapacitorConfig = {
   appId: 'com.empireplaza.delivery',
   appName: 'EP Delivery',
   webDir: 'out',
-  backgroundColor: '#015a41',
+  backgroundColor: '#093432',
   server: {
     androidScheme: 'https',
     cleartext: false,
   },
   android: {
-    backgroundColor: '#015a41',
+    backgroundColor: '#093432',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
   },
   plugins: {
+    // Keep global fetch/XHR patching disabled so Next.js App Router local navigation
+    // (https://localhost/*) is never hijacked. API calls use CapacitorHttp.request() directly in axios.ts.
     CapacitorHttp: {
-      enabled: true,
+      enabled: false,
     },
     CapacitorCookies: {
       enabled: true,
     },
     LocalNotifications: {
       smallIcon: 'ic_launcher_foreground',
-      iconColor: '#015a41',
+      iconColor: '#093432',
     },
     StatusBar: {
       overlaysWebView: false,
       style: 'DARK',
-      backgroundColor: '#015a41',
+      backgroundColor: '#093432',
     },
   },
 };

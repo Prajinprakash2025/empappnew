@@ -58,11 +58,11 @@ export default function RootLayout({
     const isAuthenticated = userRole === 'delivery_boy';
 
     if (!isAuthenticated && !isAuthPage) {
-      router.replace('/login');
+      window.location.replace('/login/');
     } else if (isAuthenticated && isAuthPage) {
-      router.replace('/');
+      window.location.replace('/');
     }
-  }, [isAuthPage, router]);
+  }, [isAuthPage]);
 
   useEffect(() => {
     // Register PWA service worker on production Web browsers (skip inside native APK or dev server)

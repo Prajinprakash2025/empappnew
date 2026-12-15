@@ -132,7 +132,8 @@ export function useDeliveryPartner() {
       }
     } catch (err: unknown) {
       console.error('Failed to load delivery data:', err);
-      if (!silent) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (!silent && status !== 401) {
         toast.error(extractErrorMessages(err));
       }
     } finally {
@@ -233,7 +234,10 @@ export function useDeliveryPartner() {
             err?.response?.data?.error?.includes('another device')
           ) {
             toast.error('You were logged out because this account was opened on another phone.');
-            if (typeof window !== 'undefined') window.location.href = '/login';
+            if (typeof window !== 'undefined') {
+              localStorage.clear();
+              window.location.replace(isNativePlatform() ? '/login/' : '/login');
+            }
           }
         });
       }

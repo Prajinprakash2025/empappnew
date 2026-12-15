@@ -62,6 +62,19 @@ export function getApiOrigin(): string {
 }
 
 /**
+ * Clear native Android cookies on sign-out or session expiry.
+ */
+export async function clearNativeCookies(): Promise<void> {
+  if (!isNativePlatform()) return;
+  try {
+    const { CapacitorCookies } = await import('@capacitor/core');
+    await CapacitorCookies.clearAllCookies();
+  } catch {
+    // Ignore if unavailable
+  }
+}
+
+/**
  * Sync Android native status bar color with current screen theme.
  */
 export async function configureNativeStatusBar(isAuthPage: boolean): Promise<void> {
@@ -71,7 +84,7 @@ export async function configureNativeStatusBar(isAuthPage: boolean): Promise<voi
     await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setStyle({ style: Style.Dark });
     await StatusBar.setBackgroundColor({
-      color: isAuthPage ? '#015a41' : '#0f172a',
+      color: isAuthPage ? '#093432' : '#0f172a',
     });
   } catch {
     // Ignore on unsupported platforms
