@@ -3,7 +3,8 @@ import { deliveryLogoutApi } from '../api/authApi';
 import { toast } from 'sonner';
 import {
   clearNativeCookies,
-  isNativePlatform,
+  isCapacitorAppBuild,
+  notifyAuthStateChanged,
   setNativeKeepAwake,
   stopNativeBackgroundGps,
 } from '@/lib/capacitorBridge';
@@ -64,8 +65,10 @@ export const useDeliveryLogout = () => {
       toast.dismiss(toastId);
       toast.success('Signed out successfully');
 
-      if (typeof window !== 'undefined') {
-        window.location.replace(isNativePlatform() ? '/login/' : '/login');
+      if (isCapacitorAppBuild()) {
+        notifyAuthStateChanged();
+      } else if (typeof window !== 'undefined') {
+        window.location.replace('/login');
       }
     }
   };

@@ -6,6 +6,9 @@ const nextConfig = isCapacitorBuild
       distDir: 'out',
       output: 'export',
       trailingSlash: true,
+      env: {
+        NEXT_PUBLIC_CAPACITOR_APP: 'true',
+      },
       images: {
         unoptimized: true,
       },

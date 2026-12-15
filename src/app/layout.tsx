@@ -2,24 +2,21 @@
 
 import React, { useEffect } from 'react';
 import { Plus_Jakarta_Sans } from 'next/font/google';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import DeliveryHeader from '@/components/common/DeliveryHeader';
 import DeliveryBottomNav from '@/components/common/DeliveryBottomNav';
 import OfflineIndicator from '@/components/common/OfflineIndicator';
+import NativeAppShell from '@/components/common/NativeAppShell';
 import '@/app/globals.css';
 import { Toaster } from 'sonner';
 import { unlockDeliveryAudio } from '@/features/delivery/utils/deliveryAudio';
-import {
-  configureNativeStatusBar,
-  isNativePlatform,
-  minimizeAndroidApp,
-  registerAndroidBackButton,
-} from '@/lib/capacitorBridge';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
 });
+
+const IS_CAPACITOR_BUILD = process.env.NEXT_PUBLIC_CAPACITOR_APP === 'true';
 
 export default function RootLayout({
   children,
@@ -27,51 +24,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const router = useRouter();
   const isAuthPage = pathname === '/login' || pathname === '/login/';
 
-  // Sync Android StatusBar theme & hardware Back button
   useEffect(() => {
-    configureNativeStatusBar(isAuthPage).catch(() => {});
+    if (IS_CAPACITOR_BUILD) return;
 
-    let cleanupBack = () => {};
-    registerAndroidBackButton(() => {
-      if (pathname === '/profile' || pathname === '/profile/') {
-        router.push('/');
-      } else {
-        minimizeAndroidApp().catch(() => {});
-      }
-    }).then((unsubscribe) => {
-      cleanupBack = unsubscribe;
-    });
-
-    return () => {
-      cleanupBack();
-    };
-  }, [isAuthPage, pathname, router]);
-
-  // Client-side session guard for static Capacitor Android APK (where middleware does not run)
-  useEffect(() => {
-    if (!isNativePlatform()) return;
-
-    const userRole = typeof window !== 'undefined' ? localStorage.getItem('user_role') : null;
-    const isAuthenticated = userRole === 'delivery_boy';
-
-    if (!isAuthenticated && !isAuthPage) {
-      window.location.replace('/login/');
-    } else if (isAuthenticated && isAuthPage) {
-      window.location.replace('/');
-    }
-  }, [isAuthPage]);
-
-  useEffect(() => {
-    // Register PWA service worker on production Web browsers (skip inside native APK or dev server)
+    // Register PWA service worker on production Web browsers (skip dev server)
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       const isDevHost =
         window.location.hostname === 'localhost' ||
         window.location.hostname.startsWith('ais-dev-');
 
-      if (isNativePlatform() || isDevHost) {
+      if (isDevHost) {
         navigator.serviceWorker
           .getRegistrations()
           .then((regs) => regs.forEach((r) => r.unregister()))
@@ -111,7 +75,10 @@ export default function RootLayout({
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
-        <meta name="theme-color" content={isAuthPage ? '#015a41' : '#0f172a'} />
+        <meta
+          name="theme-color"
+          content={IS_CAPACITOR_BUILD ? '#093432' : isAuthPage ? '#015a41' : '#0f172a'}
+        />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta
@@ -138,10 +105,16 @@ export default function RootLayout({
       <body
         suppressHydrationWarning
         className={`${plusJakartaSans.className} min-h-screen w-full m-0 p-0 ${
-          isAuthPage ? 'bg-[#015a41]' : 'bg-[#F6F7F9]'
+          IS_CAPACITOR_BUILD
+            ? 'bg-[#093432]'
+            : isAuthPage
+            ? 'bg-[#015a41]'
+            : 'bg-[#F6F7F9]'
         }`}
       >
-        {isAuthPage ? (
+        {IS_CAPACITOR_BUILD ? (
+          <NativeAppShell />
+        ) : isAuthPage ? (
           <div className="w-full min-h-[100dvh] bg-[#015a41] m-0 p-0 overflow-x-hidden">
             <OfflineIndicator />
             {children}

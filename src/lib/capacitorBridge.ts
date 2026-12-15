@@ -7,6 +7,8 @@ const DEFAULT_BACKEND_ORIGIN = 'https://delivery.empireplazakochi.com';
 const DEFAULT_BACKEND_API = `${DEFAULT_BACKEND_ORIGIN}/api`;
 const ORDER_NOTIFICATION_CHANNEL_ID = 'empire_plaza_orders';
 
+export const AUTH_STATE_CHANGED_EVENT = 'ep-auth-state-changed';
+
 let bgGeoPlugin: BackgroundGeolocationPlugin | null = null;
 let activeWatcherId: string | null = null;
 
@@ -15,6 +17,16 @@ function getBgGeoPlugin(): BackgroundGeolocationPlugin {
     bgGeoPlugin = registerPlugin<BackgroundGeolocationPlugin>('BackgroundGeolocation');
   }
   return bgGeoPlugin;
+}
+
+export function isCapacitorAppBuild(): boolean {
+  return process.env.NEXT_PUBLIC_CAPACITOR_APP === 'true' || isNativePlatform();
+}
+
+export function notifyAuthStateChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(AUTH_STATE_CHANGED_EVENT));
+  }
 }
 
 export function isNativePlatform(): boolean {

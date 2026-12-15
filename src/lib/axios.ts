@@ -10,7 +10,9 @@ import {
   clearNativeCookies,
   getApiBaseUrl,
   getApiOrigin,
+  isCapacitorAppBuild,
   isNativePlatform,
+  notifyAuthStateChanged,
 } from './capacitorBridge';
 
 function buildFullUrl(baseURL: string | undefined, url: string | undefined): string {
@@ -166,25 +168,32 @@ const processQueue = (error: unknown, token: string | null = null) => {
 
 function redirectToLogin(reasonToast?: string) {
   if (typeof window === 'undefined' || isRedirectingToLogin) return;
-  const pathname = window.location.pathname;
-  const alreadyOnLogin = pathname === '/login' || pathname === '/login/';
   const hadSession = Boolean(localStorage.getItem('user_role'));
 
   isRedirectingToLogin = true;
   localStorage.clear();
   clearNativeCookies().catch(() => {});
 
+  if (reasonToast && hadSession) {
+    toast.error(reasonToast);
+  }
+
+  if (isCapacitorAppBuild()) {
+    notifyAuthStateChanged();
+    setTimeout(() => {
+      isRedirectingToLogin = false;
+    }, 800);
+    return;
+  }
+
+  const pathname = window.location.pathname;
+  const alreadyOnLogin = pathname === '/login' || pathname === '/login/';
   if (alreadyOnLogin) {
     isRedirectingToLogin = false;
     return;
   }
 
-  if (reasonToast && hadSession) {
-    toast.error(reasonToast);
-  }
-
-  const loginRedirect = isNativePlatform() ? '/login/' : '/login';
-  window.location.replace(loginRedirect);
+  window.location.replace('/login');
 }
 
 axiosInstance.interceptors.response.use(

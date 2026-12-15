@@ -6,8 +6,11 @@ import { extractErrorMessages } from '@/utils/extractErrorMessages';
 import { getPusherClient } from '@/lib/pusherClient';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import {
+  clearNativeCookies,
   initNativeOrderNotifications,
+  isCapacitorAppBuild,
   isNativePlatform,
+  notifyAuthStateChanged,
   sendNativeOrderNotification,
   startNativeBackgroundGps,
   stopNativeBackgroundGps,
@@ -236,7 +239,12 @@ export function useDeliveryPartner() {
             toast.error('You were logged out because this account was opened on another phone.');
             if (typeof window !== 'undefined') {
               localStorage.clear();
-              window.location.replace(isNativePlatform() ? '/login/' : '/login');
+              clearNativeCookies().catch(() => {});
+              if (isCapacitorAppBuild()) {
+                notifyAuthStateChanged();
+              } else {
+                window.location.replace('/login');
+              }
             }
           }
         });
