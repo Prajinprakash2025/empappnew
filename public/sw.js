@@ -1,5 +1,5 @@
 // Empire Plaza Delivery Partner - Progressive Web App Service Worker
-const CACHE_NAME = 'ep-delivery-v2';
+const CACHE_NAME = 'ep-delivery-v3';
 const PRECACHE_ASSETS = [
   '/manifest.json',
   '/icons/icon-192.png',
@@ -33,24 +33,27 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Never intercept non-GET requests
   if (request.method !== 'GET') {
     return;
   }
 
   const url = new URL(request.url);
 
-  // Only handle same-origin HTTP(S) requests; leave Pusher / external URLs untouched
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Pass all API and authentication requests straight through to the network
-  if (url.pathname.startsWith('/api/')) {
+  // Never intercept API calls, HMR/dev updates, or query-versioned dev chunks
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.includes('webpack.hot-update') ||
+    url.pathname.startsWith('/_next/webpack-hmr') ||
+    (url.pathname.startsWith('/_next/static/') && url.searchParams.has('v'))
+  ) {
     return;
   }
 
-  // Static Next.js assets & icons: Stale-While-Revalidate
+  // Static Next.js production assets & icons: Stale-While-Revalidate (never cache HTML error pages as JS/CSS)
   const isStaticAsset =
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
@@ -62,7 +65,13 @@ self.addEventListener('fetch', (event) => {
         cache.match(request).then((cachedResponse) => {
           const networkFetch = fetch(request)
             .then((networkResponse) => {
-              if (networkResponse && networkResponse.status === 200) {
+              const contentType = networkResponse.headers.get('content-type') || '';
+              const isValidAsset =
+                networkResponse.ok &&
+                !networkResponse.redirected &&
+                !contentType.includes('text/html');
+
+              if (isValidAsset) {
                 cache.put(request, networkResponse.clone());
               }
               return networkResponse;
@@ -76,12 +85,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Page navigations: Network-First with cache fallback for brief signal drops
+  // Page navigations: Network-First with cache fallback
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse.ok && !networkResponse.redirected) {
             const copy = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
